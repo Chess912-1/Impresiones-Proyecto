@@ -1,0 +1,34 @@
+Gestión de solicitudes de impresión con validación de pago móvil.
+
+
+
+* La Data: Información del servicio de impresión (tarifa, cantidad de copias) y los datos oficiales del pago móvil. Cada servicio será catalogado según su estado (Verificando pago - Esperando documento - Imprimiendo - Disponible).
+
+* APP de Usuarios: Ingresan su requerimiento detallando la cantidad de copias a imprimir. Luego, envían la solicitud adjuntando los datos exactos y la captura de referencia del pago móvil realizado, así como el documento a imprimir. Cada usuario realiza la impresión de un documento por vez.
+
+* APP del Personal (Administración): Reciben las solicitudes en un panel de control para confirmar rápidamente el pago y la recepción del documento. Una vez validados ambos, aprueban la orden para procesar el documento y, al finalizar, actualizan el sistema para que el usuario sepa que puede buscar su pedido.
+
+
+
+Diseño sugerido: El Centro Impresión procesa solicitudes que indican documento, copias y datos de pago 
+
+NUEVO REQUERIMIENTO 09/06:
+
+- Dado un servicio, calcule el porcentaje de ingresos obtenidos por este
+
+NUEVOS REQUERIMIENTOS 11/06: 
+
+APP Reproducción
+- Cargar tipos de servicios (impresión, descarga, otros: copias), con su precio
+- Ver lista de pedidos, con datos del pago
+- Marcar pedido como procesado
+
+APP Cliente
+- Ver lista de servicios
+- Agregar/eliminar servicio con descripción y cantidad solicitada
+- Ver precio total a pagar
+- Indicar forma de pago (Son 4: efectivo dólares, efectivo Bs., pago móvil, otro: )
+- Enviar pedido
+
+
+

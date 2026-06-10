@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCyT - Solicitud de Impresión</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #2e75e8cb; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #000000; text-align: center; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #0d0d0d; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        input[readonly] { background-color: #e9ecef; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        .row { display: flex; gap: 15px; }
+        .col { flex: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🖨️ Solicitud de Impresión (DCyT)</h2>
+        <form id="form_solicitud">
+            <div class="form-group" style="display: none;">
+                <label for="txt_id">ID Solicitud</label>
+                <input type="text" id="txt_id" placeholder="Autogenerado">
+            </div>
+            <div class="form-group">
+                <label for="txt_nombre">Nombre del Estudiante</label>
+                <input type="text" id="txt_nombre" required placeholder="Ej. Jorge Ollarves">
+            </div>
+            <div class="row">
+                <div class="col form-group">
+                    <label for="txt_cedula">Cédula</label>
+                    <input type="number" id="txt_cedula" required placeholder="Ej. 28123456">
+                </div>
+                <div class="col form-group">
+                    <label for="txt_numero_telf">Teléfono</label>
+                    <input type="number" id="txt_numero_telf" required placeholder="Ej. 04141234567">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="txt_nombre_doc">Nombre del Documento / Guía</label>
+                <input type="text" id="txt_nombre_doc" required placeholder="Ej. Guia_MVC.pdf">
+            </div>
+
+            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+            <h4 style="margin-bottom: 10px;">Servicios</h4>
+            <div class="row">
+                <div class="col form-group">
+                    <label for="sel_servicio">Tipo de Servicio</label>
+                    <select id="sel_servicio">
+                        <option value="">Seleccione...</option>
+                        <option value="imp_bn" data-precio="10">Impresión B/N - $10</option>
+                        <option value="imp_color" data-precio="20">Impresión Color - $20</option>
+                        <option value="descarga" data-precio="5">Descarga - $5</option>
+                        <option value="copia" data-precio="8">Copia - $8</option>
+                    </select>
+                </div>
+                <div class="col form-group">
+                    <label for="in_serv_qty">Cantidad de páginas</label>
+                    <input type="number" id="in_serv_qty" min="1" value="1">
+                </div>
+            </div>
+            <div class="row" style="margin-top:8px;">
+                <div class="col form-group">
+                    <button type="button" id="btn_add_serv">Agregar servicio</button>
+                </div>
+                <div class="col form-group">
+                    <label>Servicios añadidos</label>
+                    <ul id="lista_servicios"></ul>
+                </div>
+            </div>
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+            <h4 style="margin-bottom: 15px; color: #007bff;">💳 Pago</h4>
+            <div class="form-group">
+                <label for="sel_metodo_pago">Método de pago</label>
+                <select id="sel_metodo_pago" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Efectivo dólares">Efectivo dólares</option>
+                    <option value="Efectivo Bs">Efectivo Bs</option>
+                    <option value="Pago móvil">Pago móvil</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            <div id="payment_mobile_details" style="display:none;">
+                <div class="row">
+                    <div class="col form-group">
+                        <label for="sel_banco">Banco Emisor</label>
+                        <select id="sel_banco">
+                            <option value="">Seleccione...</option>
+                            <option value="Banesco">Banesco</option>
+                            <option value="Provincial">Provincial</option>
+                            <option value="BNC">BNC</option>
+                            <option value="Venezuela">Venezuela</option>
+                        </select>
+                    </div>
+                    <div class="col form-group">
+                        <label for="txt_referencia">Últimos 4 de Referencia</label>
+                        <input type="number" id="txt_referencia" placeholder="Ej. 9876">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="date_fecha">Fecha de Operación</label>
+                    <input type="date" id="date_fecha">
+                </div>
+            </div>
+            <button type="submit" id="btn_enviar">Enviar Requerimiento</button>
+        </form>
+    </div>
+
+   
+    <script type="module">
+        import Cl_vUsuario from "./dist/views/Cl_vUsuario.js";
+        import Cl_cUsuario from "./dist/controllers/Cl_cUsuario.js";
+
+        const vista = new Cl_vUsuario();
+        const controlador = new Cl_cUsuario(vista);
+
+       
+        document.getElementById('date_fecha').value = new Date().toISOString().substring(0, 10);
+    </script>
+</body>
+</html>
