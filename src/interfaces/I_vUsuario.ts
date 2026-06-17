@@ -9,7 +9,10 @@ export interface I_vUsuario {
     get banco(): string;
     get referencia(): number;
     get estado(): string;  
-    get nombreDocumento(): string;
+    get nombreDocu(): string;
+    get servicios(): any[];
+    get metodoPago(): string;
+    get montoTotal(): number;
     
     reportarAccionAgregar(callback: () => void): void;
 

@@ -14,14 +14,12 @@ export default class Cl_sMockapi {
     }
     static async post(params) {
         try {
-            const { tabla, datos, ...rest } = params;
-            const bodyObj = datos !== undefined ? datos : rest;
-            const res = await fetch(`${this.urlBase}/${tabla}`, {
+            const res = await fetch(`${this.urlBase}/${params.tabla}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(bodyObj)
+                body: JSON.stringify(params.datos)
             });
             if (!res.ok) {
                 const errorData = await res.json().catch(() => ({}));

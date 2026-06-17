@@ -1,56 +1,63 @@
 export default class Cl_vAdmin {
     tablaCuerpo;
+    selServicioAnalizar = null;
+    spanPorcentaje = null;
+    divIngresoServicio = null;
+    divCantidadServicio = null;
+    divTotalVerificando = null;
+    divPromedioDisponibles = null;
     manejadorCambioEstado = null;
+    manejadorSeleccionServicio = null;
     constructor() {
         this.tablaCuerpo = document.getElementById("admin_tabla_cuerpo");
         this.selServicioAnalizar = document.getElementById("sel_servicio_analizar");
         this.spanPorcentaje = document.getElementById("porcentaje_servicio");
+        this.divIngresoServicio = document.getElementById("ingreso_servicio");
+        this.divCantidadServicio = document.getElementById("cantidad_servicio");
+        this.divTotalVerificando = document.getElementById("total_verificando");
+        this.divPromedioDisponibles = document.getElementById("promedio_disponibles");
         if (this.selServicioAnalizar) {
             this.selServicioAnalizar.addEventListener('change', () => {
                 const val = this.selServicioAnalizar ? this.selServicioAnalizar.value : '';
-                if (this.manejadorSeleccionServicio) this.manejadorSeleccionServicio(val);
+                if (this.manejadorSeleccionServicio)
+                    this.manejadorSeleccionServicio(val);
             });
         }
     }
     mostrarPanelAdministrativo(solicitudes) {
         this.tablaCuerpo.innerHTML = "";
+        if (solicitudes.length === 0) {
+            this.tablaCuerpo.innerHTML = `
+                <tr>
+                    <td colspan="9" class="text-center">No hay solicitudes registradas</td>
+                </tr>
+            `;
+            return;
+        }
         solicitudes.forEach((solicitud) => {
             const fila = document.createElement("tr");
-            const id = this.getValue(solicitud, 'id') || solicitud.id || '';
-            const nombre = this.getValue(solicitud, 'nombre') || '';
-            const cedula = this.getValue(solicitud, 'cedula') || '';
-            const nombreDocumento = this.getValue(solicitud, 'nombreDocumento') || '';
-            const servicios = this.getValue(solicitud, 'servicios') || solicitud.servicios || [];
-            const cantidad = this.getValue(solicitud, 'cantidad') ?? (solicitud.cantidad ?? 0);
-            const montoTotal = this.getValue(solicitud, 'montoTotal') ?? (typeof solicitud.montoSolicitud === 'function' ? solicitud.montoSolicitud() : 0);
-            const estado = this.getValue(solicitud, 'estado') ?? solicitud.estado;
-            const metodoPago = this.getValue(solicitud, 'metodoPago') ?? solicitud.metodoPago;
-            const banco = this.getValue(solicitud, 'banco') ?? solicitud.banco;
-            const referencia = this.getValue(solicitud, 'referencia') ?? solicitud.referencia;
-            const fecha = this.getValue(solicitud, 'fecha') ?? solicitud.fecha;
-
             fila.innerHTML = `
-                <td>#${id}</td>
-                <td><b>${nombre}</b><br><small>V-${cedula}</small></td>
-                <td>${nombreDocumento}</td>
-                <td>${this.renderServicios(servicios)}</td>
-                <td>${cantidad} págs.</td>
-                <td>$${Number(montoTotal).toFixed(2)}</td>
+                <td>#${solicitud.id}</td>
+                <td><b>${solicitud.nombre}</b><br><small>V-${solicitud.cedula}</small></td>
+                <td>${solicitud.nombreDocu}</td>
+                <td>${solicitud.serviciosComoTexto()}</td>
+                <td>${solicitud.cantidad} págs.</td>
+                <td>$${solicitud.montoTotal.toFixed(2)}</td>
                 <td>
-                    <span class="badge ${this.obtenerClaseEstado(estado)}">
-                        ${this.obtenerTextoEstado(estado)}
+                    <span class="badge ${this.obtenerClaseEstado(solicitud.estado)}">
+                        ${solicitud.estadoTexto()}
                     </span>
                 </td>
                 <td>
-                    <small>${this.textFrom(metodoPago)}${(metodoPago === 'Pago móvil' ? '<br>' + this.textFrom(banco) + '<br>Ref: ' + this.textFrom(referencia) : '')}</small>
+                    <small>${solicitud.informacionPagoTexto()}</small>
                 </td>
                 <td>
                     <div class="btn-group">
-                        <button class="btn btn-sm btn-imp" data-id="${id}" data-estado="Imprimiendo">🖨️ Imprimir</button>
-                        <button class="btn btn-sm btn-listo" data-id="${id}" data-estado="Disponible">✅ Listo</button>
+                        <button class="btn btn-sm btn-imp" data-id="${solicitud.id}" data-estado="Imprimiendo" ${solicitud.estado === 'Disponible' ? 'disabled title="No se puede imprimir una solicitud que ya está disponible"' : ''}>🖨️ Imprimir</button>
+                        <button class="btn btn-sm btn-listo" data-id="${solicitud.id}" data-estado="Disponible" ${solicitud.estado === 'Disponible' ? 'disabled title="Esta solicitud ya está disponible"' : ''}>✅ Listo</button>
                     </div>
                 </td>
-                <td>${this.formatearFecha(fecha)}</td>
+                <td>${solicitud.fechaFormateada()}</td>
             `;
             this.tablaCuerpo.appendChild(fila);
         });
@@ -62,8 +69,9 @@ export default class Cl_vAdmin {
     reportarSeleccionServicio(callback) {
         this.manejadorSeleccionServicio = callback;
     }
-    updateServiceOptions(services) {
-        if (!this.selServicioAnalizar) return;
+    actualizarOpcionesServicio(services) {
+        if (!this.selServicioAnalizar)
+            return;
         this.selServicioAnalizar.innerHTML = '<option value="">(Seleccionar servicio)</option>';
         services.forEach(s => {
             const opt = document.createElement('option');
@@ -72,14 +80,50 @@ export default class Cl_vAdmin {
             this.selServicioAnalizar.appendChild(opt);
         });
     }
-    showPorcentaje(pct) {
-        if (!this.spanPorcentaje) return;
+    mostrarPorcentaje(pct) {
+        if (!this.spanPorcentaje)
+            return;
         const texto = isNaN(pct) ? '0%' : pct.toFixed(2) + '%';
         this.spanPorcentaje.textContent = texto;
     }
+    mostrarInfoServicio(_servicioId, ingresoTotal, cantidad) {
+        if (this.divIngresoServicio) {
+            this.divIngresoServicio.textContent = `$${ingresoTotal.toFixed(2)}`;
+        }
+        if (this.divCantidadServicio) {
+            this.divCantidadServicio.textContent = String(cantidad);
+        }
+    }
+    mostrarTotalVerificandoPago(total) {
+        if (this.divTotalVerificando) {
+            this.divTotalVerificando.textContent = `$${total.toFixed(2)}`;
+        }
+    }
+    mostrarPromedioDisponibles(promedio) {
+        if (this.divPromedioDisponibles) {
+            this.divPromedioDisponibles.textContent = `$${promedio.toFixed(2)}`;
+        }
+    }
     asignarEventosBotones() {
-        const botones = this.tablaCuerpo.querySelectorAll("button[data-id]");
-        botones.forEach((boton) => {
+        const filas = this.tablaCuerpo.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const botones = fila.querySelectorAll("button[data-id]");
+            botones.forEach(boton => {
+                const id = boton.getAttribute("data-id") || "";
+                const badge = fila.querySelector(".badge");
+                if (badge && badge.textContent?.trim() === "Disponible") {
+                    const btn = boton;
+                    btn.disabled = true;
+                    btn.style.opacity = "0.5";
+                    btn.style.pointerEvents = "none";
+                }
+            });
+        });
+        const todosBotones = this.tablaCuerpo.querySelectorAll("button[data-id]");
+        todosBotones.forEach((boton) => {
+            const btn = boton;
+            if (btn.disabled)
+                return;
             boton.addEventListener("click", (e) => {
                 const target = e.currentTarget;
                 const id = target.getAttribute("data-id") || "";
@@ -90,47 +134,6 @@ export default class Cl_vAdmin {
             });
         });
     }
-    getValue(obj, key) {
-        if (!obj) return undefined;
-        if (obj[key] !== undefined) return obj[key];
-        if (obj.datos && obj.datos[key] !== undefined) return obj.datos[key];
-        return undefined;
-    }
-
-    formatearFecha(fecha) {
-        const d = new Date(fecha);
-        if (isNaN(d.getTime())) return String(fecha);
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        return `${dd}-${mm}-${yyyy}`;
-    }
-
-    obtenerTextoEstado(estado) {
-        if (estado == null) return '';
-        if (typeof estado === 'string' || typeof estado === 'number') return String(estado);
-        if (typeof estado === 'object') {
-            if ('estado' in estado) return String(estado.estado);
-            return JSON.stringify(estado);
-        }
-        return String(estado);
-    }
-
-    textFrom(value) {
-        if (value == null) return '';
-        if (typeof value === 'string' || typeof value === 'number') return String(value);
-        if (typeof value === 'object') {
-            if ('banco' in value && 'referencia' in value) return `${value.banco} Ref: ${value.referencia}`;
-            return JSON.stringify(value);
-        }
-        return String(value);
-    }
-
-    renderServicios(servs) {
-        if (!servs || !Array.isArray(servs) || servs.length === 0) return '';
-        return servs.map(s => `${s.nombre} x${s.cantidad} ($${(Number(s.precio)*Number(s.cantidad)).toFixed(2)})`).join(', ');
-    }
-
     obtenerClaseEstado(estado) {
         switch (estado) {
             case "Verificando pago": return "badge-espera";

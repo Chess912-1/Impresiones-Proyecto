@@ -9,25 +9,21 @@ export default class Cl_cUsuario {
         });
     }
     async procesarSolicitud() {
-        const servicios = this.vista.servicios || [];
-        const montoServicios = servicios.reduce((sum, s) => sum + (Number(s.precio) * Number(s.cantidad)), 0);
-        const montoTotal = montoServicios;
-
         const nuevaSolicitud = new Cl_mSolicitudImpresion({
             id: this.vista.id,
             nombre: this.vista.nombre,
-            tarifa: 0,
+            tarifa: this.vista.tarifa,
             cantidad: this.vista.cantidad,
             numeroTelf: this.vista.numeroTelf,
             cedula: this.vista.cedula,
             banco: this.vista.banco,
             referencia: this.vista.referencia,
-            nombreDocumento: this.vista.nombreDocumento,
-            servicios: servicios,
-            metodoPago: this.vista.metodoPago,
-            montoTotal: montoTotal,
+            nombreDocu: this.vista.nombreDocu,
             estado: 'Verificando pago',
-            fecha: this.vista.fecha
+            fecha: this.vista.fecha,
+            servicios: this.vista.servicios,
+            metodoPago: this.vista.metodoPago,
+            montoTotal: this.vista.montoTotal
         });
         const resultado = await Cl_sSolicitudes.agregarSolicitud(nuevaSolicitud);
         if (resultado.ok) {

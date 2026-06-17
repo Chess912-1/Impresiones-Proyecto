@@ -25,21 +25,39 @@ export default class Cl_cAdmin {
             this.modelo.solicitudes = []; 
 
             respuesta.tabla.forEach((item: any) => {
-                const montoTotal = (item.montoTotal !== undefined && item.montoTotal !== null) ? Number(item.montoTotal) : ((item.servicios && Array.isArray(item.servicios)) ? item.servicios.reduce((s:any, sv:any) => s + (Number(sv.precio) * Number(sv.cantidad)), 0) : 0);
+                const tarifaInterna = 1;
+                const cantidadInterna = 1;
+                
+                let montoTotal = 0;
+                if (item.montoTotal !== undefined && item.montoTotal !== null && item.montoTotal !== '') {
+                    montoTotal = Number(item.montoTotal);
+                } else if (item.servicios && Array.isArray(item.servicios)) {
+                    montoTotal = item.servicios.reduce((s: any, sv: any) => s + (Number(sv.precio || 0) * Number(sv.cantidad || 1)), 0);
+                }
+
+                // Parsear fecha correctamente - MockAPI devuelve string ISO
+                let fechaObj = new Date();
+                if (item.fecha) {
+                    const fechaParseada = new Date(item.fecha);
+                    if (!isNaN(fechaParseada.getTime())) {
+                        fechaObj = fechaParseada;
+                    }
+                }
+
                 const solicitud = new Cl_mSolicitudImpresion({
-                    id: item.id,
-                    nombre: item.nombre,
-                    tarifa: Number(item.tarifa),
-                    cantidad: Number(item.cantidad),
-                    numeroTelf: Number(item.numeroTelf),
-                    cedula: Number(item.cedula),
-                    banco: item.banco ?? '',
-                    referencia: item.referencia ? Number(item.referencia) : 0,
-                    nombreDocumento: item.nombreDocumento,
-                    estado: item.estado,
-                    fecha: new Date(item.fecha),
-                    servicios: item.servicios ?? [],
-                    metodoPago: item.metodoPago ?? '',
+                    id: item.id || '',
+                    nombre: item.nombre || '',
+                    tarifa: tarifaInterna,
+                    cantidad: cantidadInterna,
+                    numeroTelf: Number(item.numeroTelf) || 0,
+                    cedula: Number(item.cedula) || 0,
+                    banco: item.banco || '',
+                    referencia: Number(item.referencia) || 0,
+                    nombreDocu: item.nombreDocu || '',
+                    estado: item.estado || 'Verificando pago',
+                    fecha: fechaObj,
+                    servicios: Array.isArray(item.servicios) ? item.servicios : [],
+                    metodoPago: item.metodoPago || '',
                     montoTotal: montoTotal
                 });
         
@@ -48,25 +66,20 @@ export default class Cl_cAdmin {
 
             this.vista.mostrarPanelAdministrativo(this.modelo.solicitudes);
 
-            // Preparar lista de servicios únicos para la UI de análisis
-            const serviciosUnicos = new Map<string, { id: string; nombre: string }>();
-            this.modelo.solicitudes.forEach(s => {
-                const servs: any[] = (s.servicios) ? s.servicios : [];
-                servs.forEach(sv => {
-                    const key = sv.id ?? sv.nombre;
-                    if (!serviciosUnicos.has(key)) {
-                        serviciosUnicos.set(key, { id: sv.id ?? sv.nombre, nombre: sv.nombre ?? sv.id });
-                    }
-                });
-            });
+            this.vista.actualizarOpcionesServicio(this.modelo.obtenerServiciosUnicos());
 
-            const listaServicios = Array.from(serviciosUnicos.values());
-            this.vista.updateServiceOptions(listaServicios);
+            const totalVerificando = this.modelo.obtenerTotalVerificandoPago();
+            this.vista.mostrarTotalVerificandoPago(totalVerificando);
+            
+            const promedioDisponibles = this.modelo.obtenerPromedioDisponibles();
+            this.vista.mostrarPromedioDisponibles(promedioDisponibles);
 
-            // Cuando el usuario seleccione un servicio, calcular y mostrar porcentaje
             this.vista.reportarSeleccionServicio((servId: string) => {
                 const porcentaje = this.modelo.porcentajeIngresosPorServicio(servId);
-                this.vista.showPorcentaje(porcentaje);
+                this.vista.mostrarPorcentaje(porcentaje);
+                
+                const infoServicio = this.modelo.obtenerIngresoYCantidadPorServicio(servId);
+                this.vista.mostrarInfoServicio(servId, infoServicio.ingresoTotal, infoServicio.cantidadSolicitudes);
             });
         }
     }
@@ -74,6 +87,11 @@ export default class Cl_cAdmin {
     async actualizarEstadoSolicitud(tablaId: string, nuevoEstado: string): Promise<void> {
         const solicitudLocal = this.modelo.solicitudes.find(s => s.id === tablaId);
         if (!solicitudLocal) return;
+
+        if (solicitudLocal.estado === "Disponible") {
+            alert(`No se puede cambiar el estado de la solicitud #${tablaId}. Ya está disponible.`);
+            return;
+        }
        
         solicitudLocal.estado = nuevoEstado;
         try {

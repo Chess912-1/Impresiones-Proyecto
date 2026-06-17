@@ -15,41 +15,52 @@ export default class Cl_cAdmin {
         if (respuesta.ok) {
             this.modelo.solicitudes = [];
             respuesta.tabla.forEach((item) => {
-                const montoTotal = (item.montoTotal !== undefined && item.montoTotal !== null) ? Number(item.montoTotal) : ((item.servicios && Array.isArray(item.servicios)) ? item.servicios.reduce((s, sv) => s + (Number(sv.precio) * Number(sv.cantidad)), 0) : 0);
+                const tarifaInterna = 1;
+                const cantidadInterna = 1;
+                let montoTotal = 0;
+                if (item.montoTotal !== undefined && item.montoTotal !== null && item.montoTotal !== '') {
+                    montoTotal = Number(item.montoTotal);
+                }
+                else if (item.servicios && Array.isArray(item.servicios)) {
+                    montoTotal = item.servicios.reduce((s, sv) => s + (Number(sv.precio || 0) * Number(sv.cantidad || 1)), 0);
+                }
+                // Parsear fecha correctamente - MockAPI devuelve string ISO
+                let fechaObj = new Date();
+                if (item.fecha) {
+                    const fechaParseada = new Date(item.fecha);
+                    if (!isNaN(fechaParseada.getTime())) {
+                        fechaObj = fechaParseada;
+                    }
+                }
                 const solicitud = new Cl_mSolicitudImpresion({
-                    id: item.id,
-                    nombre: item.nombre,
-                    tarifa: Number(item.tarifa),
-                    cantidad: Number(item.cantidad),
-                    numeroTelf: Number(item.numeroTelf),
-                    cedula: Number(item.cedula),
-                    banco: item.banco ?? '',
-                    referencia: item.referencia ? Number(item.referencia) : 0,
-                    nombreDocumento: item.nombreDocumento,
-                    estado: item.estado,
-                    fecha: new Date(item.fecha),
-                    servicios: item.servicios ?? [],
-                    metodoPago: item.metodoPago ?? '',
+                    id: item.id || '',
+                    nombre: item.nombre || '',
+                    tarifa: tarifaInterna,
+                    cantidad: cantidadInterna,
+                    numeroTelf: Number(item.numeroTelf) || 0,
+                    cedula: Number(item.cedula) || 0,
+                    banco: item.banco || '',
+                    referencia: Number(item.referencia) || 0,
+                    nombreDocu: item.nombreDocu || '',
+                    estado: item.estado || 'Verificando pago',
+                    fecha: fechaObj,
+                    servicios: Array.isArray(item.servicios) ? item.servicios : [],
+                    metodoPago: item.metodoPago || '',
                     montoTotal: montoTotal
                 });
                 this.modelo.agregarSolicitud(solicitud);
             });
             this.vista.mostrarPanelAdministrativo(this.modelo.solicitudes);
-            const serviciosUnicos = new Map();
-            this.modelo.solicitudes.forEach(s => {
-                const servs = (s.servicios) ? s.servicios : [];
-                servs.forEach(sv => {
-                    const key = sv.id ?? sv.nombre;
-                    if (!serviciosUnicos.has(key)) {
-                        serviciosUnicos.set(key, { id: sv.id ?? sv.nombre, nombre: sv.nombre ?? sv.id });
-                    }
-                });
-            });
-            const listaServicios = Array.from(serviciosUnicos.values());
-            this.vista.updateServiceOptions(listaServicios);
+            this.vista.actualizarOpcionesServicio(this.modelo.obtenerServiciosUnicos());
+            const totalVerificando = this.modelo.obtenerTotalVerificandoPago();
+            this.vista.mostrarTotalVerificandoPago(totalVerificando);
+            const promedioDisponibles = this.modelo.obtenerPromedioDisponibles();
+            this.vista.mostrarPromedioDisponibles(promedioDisponibles);
             this.vista.reportarSeleccionServicio((servId) => {
                 const porcentaje = this.modelo.porcentajeIngresosPorServicio(servId);
-                this.vista.showPorcentaje(porcentaje);
+                this.vista.mostrarPorcentaje(porcentaje);
+                const infoServicio = this.modelo.obtenerIngresoYCantidadPorServicio(servId);
+                this.vista.mostrarInfoServicio(servId, infoServicio.ingresoTotal, infoServicio.cantidadSolicitudes);
             });
         }
     }
@@ -57,6 +68,10 @@ export default class Cl_cAdmin {
         const solicitudLocal = this.modelo.solicitudes.find(s => s.id === tablaId);
         if (!solicitudLocal)
             return;
+        if (solicitudLocal.estado === "Disponible") {
+            alert(`No se puede cambiar el estado de la solicitud #${tablaId}. Ya está disponible.`);
+            return;
+        }
         solicitudLocal.estado = nuevoEstado;
         try {
             const resultado = await Cl_sSolicitudes.actualizarEstado(tablaId, nuevoEstado);

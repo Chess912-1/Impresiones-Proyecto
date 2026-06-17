@@ -32,13 +32,24 @@
             <span class="indicador-carga">🔄 Sincronizado con MockAPI</span>
         </h2>
 
-        <div style="display:flex; align-items:center; gap:12px; margin-top:8px; margin-bottom:6px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-top:8px; margin-bottom:6px; flex-wrap: wrap;">
             <label for="sel_servicio_analizar" style="font-weight:bold; color:#333;">Analizar ingresos por servicio:</label>
             <select id="sel_servicio_analizar">
                 <option value="">(Seleccionar servicio)</option>
             </select>
             <div style="margin-left:8px; font-weight:bold; color:#333;">Participación:</div>
             <div id="porcentaje_servicio" style="background:#f1f3f5; padding:6px 10px; border-radius:6px; min-width:80px; text-align:center;">0%</div>
+            <div style="margin-left:8px; font-weight:bold; color:#333;">Ingreso:</div>
+            <div id="ingreso_servicio" style="background:#f1f3f5; padding:6px 10px; border-radius:6px; min-width:80px; text-align:center;">$0.00</div>
+            <div style="margin-left:8px; font-weight:bold; color:#333;">Cantidad:</div>
+            <div id="cantidad_servicio" style="background:#f1f3f5; padding:6px 10px; border-radius:6px; min-width:40px; text-align:center;">0</div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:16px; margin-top:8px; margin-bottom:6px;">
+            <div style="font-weight:bold; color:#333;">Total en Verificación:</div>
+            <div id="total_verificando" style="background:#fff3cd; padding:6px 10px; border-radius:6px; min-width:100px; text-align:center; font-weight:bold;">$0.00</div>
+            <div style="font-weight:bold; color:#333;">Promedio Disponibles:</div>
+            <div id="promedio_disponibles" style="background:#d4edda; padding:6px 10px; border-radius:6px; min-width:100px; text-align:center; font-weight:bold;">$0.00</div>
         </div>
 
         <table>

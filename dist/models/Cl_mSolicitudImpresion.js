@@ -9,8 +9,11 @@ export default class Cl_mSolicitudImpresion {
     _banco;
     _referencia;
     _estado;
-    _nombreDocumento;
-    constructor({ id = '', nombre, tarifa, cantidad, fecha = new Date(), numeroTelf, cedula, banco = '', referencia, estado = 'Verificando pago', nombreDocumento, servicios = [], metodoPago = '', montoTotal = 0 }) {
+    _nombreDocu;
+    _servicios;
+    _metodoPago;
+    _montoTotal;
+    constructor({ id = '', nombre, tarifa, cantidad, fecha = new Date(), numeroTelf, cedula, banco = '', referencia, estado = 'Verificando pago', nombreDocu, servicios = [], metodoPago = '', montoTotal = 0 }) {
         this._id = id;
         this._nombre = nombre;
         this._tarifa = tarifa;
@@ -21,7 +24,7 @@ export default class Cl_mSolicitudImpresion {
         this._banco = banco;
         this._referencia = referencia;
         this._estado = estado;
-        this._nombreDocumento = nombreDocumento;
+        this._nombreDocu = nombreDocu;
         this._servicios = servicios;
         this._metodoPago = metodoPago;
         this._montoTotal = montoTotal;
@@ -46,18 +49,14 @@ export default class Cl_mSolicitudImpresion {
     get referencia() { return this._referencia; }
     set estado(estado) { this._estado = estado; }
     get estado() { return this._estado; }
-    set nombreDocumento(nombreDocumento) { this._nombreDocumento = nombreDocumento; }
-    get nombreDocumento() { return this._nombreDocumento; }
-
+    set nombreDocu(nombreDocu) { this._nombreDocu = nombreDocu; }
+    get nombreDocu() { return this._nombreDocu; }
     set servicios(servicios) { this._servicios = servicios; }
     get servicios() { return this._servicios; }
-
     set metodoPago(metodoPago) { this._metodoPago = metodoPago; }
     get metodoPago() { return this._metodoPago; }
-
     set montoTotal(monto) { this._montoTotal = monto; }
     get montoTotal() { return this._montoTotal; }
-
     fechaDelPago() {
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
         return this._fecha.toLocaleDateString('es-ES', options);
@@ -65,21 +64,66 @@ export default class Cl_mSolicitudImpresion {
     montoSolicitud() {
         return this._tarifa * this._cantidad;
     }
+    serviciosComoTexto() {
+        if (!this._servicios || !Array.isArray(this._servicios) || this._servicios.length === 0)
+            return '<span class="text-muted">—</span>';
+        return this._servicios
+            .map((s) => {
+            if (typeof s === 'string')
+                return s;
+            if (typeof s === 'object' && s !== null) {
+                // Si el objeto tiene 'nombre', usarlo; si no, usar 'id' o 'servicio'
+                if (s.nombre)
+                    return s.nombre;
+                if (s.id)
+                    return s.id;
+                if (s.servicio)
+                    return s.servicio;
+                if (s.descripcion)
+                    return s.descripcion;
+                // Si es el formato que guardamos (con id, nombre, precio, cantidad)
+                if (s.id && s.nombre)
+                    return `${s.nombre}`;
+                return JSON.stringify(s);
+            }
+            return String(s);
+        })
+            .join(', ');
+    }
+    informacionPagoTexto() {
+        let texto = this._metodoPago || '';
+        if (this._metodoPago === 'Pago móvil') {
+            texto += '<br>' + (this._banco || '') + '<br>Ref: ' + (this._referencia || '');
+        }
+        return texto;
+    }
+    fechaFormateada() {
+        const d = new Date(this._fecha);
+        if (isNaN(d.getTime()))
+            return String(this._fecha);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}-${mm}-${yyyy}`;
+    }
+    estadoTexto() {
+        if (this._estado == null)
+            return '';
+        return String(this._estado);
+    }
     toJSON() {
         return {
             nombre: this._nombre,
-            tarifa: Number(this._tarifa),
-            cantidad: Number(this._cantidad),
-            fecha: this._fecha.toISOString(),
             numeroTelf: Number(this._numeroTelf),
             cedula: Number(this._cedula),
-            banco: this._banco,
-            referencia: Number(this._referencia),
-            estado: this._estado,
-            nombreDocumento: this._nombreDocumento,
+            nombreDocu: this._nombreDocu,
             servicios: this._servicios,
             metodoPago: this._metodoPago,
-            montoTotal: Number(this._montoTotal)
+            montoTotal: Number(this._montoTotal),
+            banco: this._banco,
+            referencia: Number(this._referencia),
+            fecha: this._fecha.toISOString(),
+            estado: this._estado
         };
     }
 }

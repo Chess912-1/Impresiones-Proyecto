@@ -22,15 +22,19 @@ export default class Cl_cUsuario {
             cedula: this.vista.cedula,
             banco: this.vista.banco,
             referencia: this.vista.referencia,
-            nombreDocumento: this.vista.nombreDocumento,
+            nombreDocu: this.vista.nombreDocu,
             estado: 'Verificando pago',
-            fecha: this.vista.fecha
+            fecha: this.vista.fecha,
+            servicios: this.vista.servicios,
+            metodoPago: this.vista.metodoPago,
+            montoTotal: this.vista.montoTotal
         });
 
         const resultado = await Cl_sSolicitudes.agregarSolicitud(nuevaSolicitud);
 
         if (resultado.ok) {
             alert("Solicitud enviada con éxito");
+            this.vista.limpiarFormulario();
         } else {
             alert("Error al enviar la solicitud: " + (resultado.mensaje || "Desconocido"));
         }

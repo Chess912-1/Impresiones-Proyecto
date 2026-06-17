@@ -2,7 +2,7 @@ export default class Cl_sMockapi {
     
     private static urlBase: string = "https://6a21f5ddb1d0aaf32b501450.mockapi.io";
 
-   static async getTabla(params: { tabla: string }): Promise<{ ok: boolean; tabla: any[] }> {
+    static async getTabla(params: { tabla: string }): Promise<{ ok: boolean; tabla: any[] }> {
         try {
             const res = await fetch(`${this.urlBase}/${params.tabla}`);
             if (!res.ok) throw new Error("Error al obtener datos");
@@ -13,18 +13,14 @@ export default class Cl_sMockapi {
         }
     }
 
-   
-    static async post(params: { tabla: string; [key: string]: any }): Promise<{ ok: boolean; mensaje: string }> {
+    static async post(params: { tabla: string; datos: any }): Promise<{ ok: boolean; mensaje: string }> {
         try {
-           
-            const { tabla, ...cuerpo } = params;
-
-            const res = await fetch(`${this.urlBase}/${tabla}`, {
+            const res = await fetch(`${this.urlBase}/${params.tabla}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(cuerpo) 
+                body: JSON.stringify(params.datos) 
             });
 
             if (!res.ok) {
